@@ -1,6 +1,6 @@
 {
   "name": "cli-discord-all",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "CLI wrapper for Discord Bot API workflows",
   "type": "module",
   "bin": {
