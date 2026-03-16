@@ -1,0 +1,1687 @@
+{
+  "meta": {
+    "title": "Discord Bot API 전체 레퍼런스",
+    "description": "Discord Bot이 수행할 수 있는 모든 REST API 엔드포인트 및 Gateway 이벤트를 에이전트가 참조할 수 있도록 정리한 문서",
+    "api_version": "v10",
+    "base_url": "https://discord.com/api/v10",
+    "library": "discord.js v14",
+    "last_updated": "2026-03-16",
+    "auth_header": "Authorization: Bot {TOKEN}",
+    "rate_limit": "글로벌 50 req/sec, 엔드포인트별 개별 제한 적용"
+  },
+  "categories": [
+    {
+      "id": "channel",
+      "name": "채널 (Channel)",
+      "description": "텍스트/음성/포럼/스레드 채널의 CRUD 및 관련 작업",
+      "endpoints": [
+        {
+          "name": "Get Channel",
+          "method": "GET",
+          "path": "/channels/{channel.id}",
+          "description": "채널 정보 조회",
+          "discordjs_method": "client.channels.fetch(channelId)",
+          "permissions": ["VIEW_CHANNEL"],
+          "triggers": ["채널 정보", "채널 조회", "get channel"]
+        },
+        {
+          "name": "Modify Channel",
+          "method": "PATCH",
+          "path": "/channels/{channel.id}",
+          "description": "채널 설정 수정 (이름, 토픽, 속도 제한, NSFW, 권한 등)",
+          "discordjs_method": "channel.edit({ name, topic, nsfw, rateLimitPerUser, ... })",
+          "permissions": ["MANAGE_CHANNELS"],
+          "triggers": ["채널 수정", "채널 이름 변경", "채널 설정"]
+        },
+        {
+          "name": "Delete/Close Channel",
+          "method": "DELETE",
+          "path": "/channels/{channel.id}",
+          "description": "채널 삭제 또는 DM 닫기",
+          "discordjs_method": "channel.delete(reason)",
+          "permissions": ["MANAGE_CHANNELS"],
+          "triggers": ["채널 삭제", "채널 제거", "delete channel"]
+        },
+        {
+          "name": "Edit Channel Permissions",
+          "method": "PUT",
+          "path": "/channels/{channel.id}/permissions/{overwrite.id}",
+          "description": "채널별 역할/멤버 권한 덮어쓰기 설정",
+          "discordjs_method": "channel.permissionOverwrites.edit(roleOrMember, { ... })",
+          "permissions": ["MANAGE_ROLES"],
+          "triggers": ["채널 권한", "권한 설정", "permission overwrite"]
+        },
+        {
+          "name": "Delete Channel Permission",
+          "method": "DELETE",
+          "path": "/channels/{channel.id}/permissions/{overwrite.id}",
+          "description": "채널별 권한 덮어쓰기 삭제",
+          "discordjs_method": "channel.permissionOverwrites.delete(roleOrMember)",
+          "permissions": ["MANAGE_ROLES"],
+          "triggers": ["채널 권한 삭제"]
+        },
+        {
+          "name": "Get Channel Invites",
+          "method": "GET",
+          "path": "/channels/{channel.id}/invites",
+          "description": "채널의 초대 목록 조회",
+          "discordjs_method": "channel.fetchInvites()",
+          "permissions": ["MANAGE_CHANNELS"],
+          "triggers": ["초대 조회", "invite 목록"]
+        },
+        {
+          "name": "Create Channel Invite",
+          "method": "POST",
+          "path": "/channels/{channel.id}/invites",
+          "description": "채널 초대 링크 생성",
+          "discordjs_method": "channel.createInvite({ maxAge, maxUses, temporary, unique })",
+          "permissions": ["CREATE_INSTANT_INVITE"],
+          "triggers": ["초대 생성", "초대 링크 만들기", "create invite"]
+        },
+        {
+          "name": "Follow Announcement Channel",
+          "method": "POST",
+          "path": "/channels/{channel.id}/followers",
+          "description": "공지 채널을 다른 채널에서 팔로우",
+          "discordjs_method": "announcementChannel.addFollower(targetChannel)",
+          "permissions": ["MANAGE_WEBHOOKS"],
+          "triggers": ["공지 팔로우", "announcement follow"]
+        },
+        {
+          "name": "Trigger Typing Indicator",
+          "method": "POST",
+          "path": "/channels/{channel.id}/typing",
+          "description": "입력 중 표시 전송 (10초간 유지)",
+          "discordjs_method": "channel.sendTyping()",
+          "permissions": ["SEND_MESSAGES"],
+          "triggers": ["타이핑", "입력 중", "typing indicator"]
+        },
+        {
+          "name": "Group DM Add Recipient",
+          "method": "PUT",
+          "path": "/channels/{channel.id}/recipients/{user.id}",
+          "description": "그룹 DM에 사용자 추가",
+          "discordjs_method": "N/A (OAuth2 전용)",
+          "permissions": [],
+          "triggers": ["그룹 DM 추가"]
+        },
+        {
+          "name": "Group DM Remove Recipient",
+          "method": "DELETE",
+          "path": "/channels/{channel.id}/recipients/{user.id}",
+          "description": "그룹 DM에서 사용자 제거",
+          "discordjs_method": "N/A (OAuth2 전용)",
+          "permissions": [],
+          "triggers": ["그룹 DM 제거"]
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "name": "메시지 (Message)",
+      "description": "메시지 전송, 수정, 삭제, 검색 및 핀 관련 작업",
+      "endpoints": [
+        {
+          "name": "Get Channel Messages",
+          "method": "GET",
+          "path": "/channels/{channel.id}/messages",
+          "description": "채널 메시지 목록 조회 (최대 100개, before/after/around/limit 파라미터)",
+          "discordjs_method": "channel.messages.fetch({ limit, before, after, around })",
+          "permissions": ["VIEW_CHANNEL", "READ_MESSAGE_HISTORY"],
+          "triggers": ["메시지 목록", "메시지 조회", "get messages"]
+        },
+        {
+          "name": "Get Channel Message",
+          "method": "GET",
+          "path": "/channels/{channel.id}/messages/{message.id}",
+          "description": "단일 메시지 조회",
+          "discordjs_method": "channel.messages.fetch(messageId)",
+          "permissions": ["VIEW_CHANNEL", "READ_MESSAGE_HISTORY"],
+          "triggers": ["메시지 조회", "특정 메시지"]
+        },
+        {
+          "name": "Create Message",
+          "method": "POST",
+          "path": "/channels/{channel.id}/messages",
+          "description": "메시지 전송 (텍스트, 임베드, 파일, 컴포넌트, 스티커 등)",
+          "discordjs_method": "channel.send({ content, embeds, files, components, ... })",
+          "permissions": ["SEND_MESSAGES", "VIEW_CHANNEL"],
+          "triggers": ["메시지 전송", "메시지 보내기", "send message", "메시지 작성"]
+        },
+        {
+          "name": "Crosspost Message",
+          "method": "POST",
+          "path": "/channels/{channel.id}/messages/{message.id}/crosspost",
+          "description": "공지 채널 메시지를 팔로워 채널에 게시",
+          "discordjs_method": "message.crosspost()",
+          "permissions": ["SEND_MESSAGES"],
+          "triggers": ["공지 게시", "crosspost"]
+        },
+        {
+          "name": "Edit Message",
+          "method": "PATCH",
+          "path": "/channels/{channel.id}/messages/{message.id}",
+          "description": "메시지 수정",
+          "discordjs_method": "message.edit({ content, embeds, components, ... })",
+          "permissions": ["SEND_MESSAGES"],
+          "triggers": ["메시지 수정", "메시지 편집", "edit message"]
+        },
+        {
+          "name": "Delete Message",
+          "method": "DELETE",
+          "path": "/channels/{channel.id}/messages/{message.id}",
+          "description": "단일 메시지 삭제",
+          "discordjs_method": "message.delete()",
+          "permissions": ["MANAGE_MESSAGES"],
+          "triggers": ["메시지 삭제", "delete message"]
+        },
+        {
+          "name": "Bulk Delete Messages",
+          "method": "POST",
+          "path": "/channels/{channel.id}/messages/bulk-delete",
+          "description": "메시지 일괄 삭제 (2~100개, 14일 이내)",
+          "discordjs_method": "channel.bulkDelete(messages, filterOld)",
+          "permissions": ["MANAGE_MESSAGES"],
+          "triggers": ["메시지 일괄 삭제", "bulk delete", "메시지 대량 삭제"]
+        },
+        {
+          "name": "Get Pinned Messages",
+          "method": "GET",
+          "path": "/channels/{channel.id}/pins",
+          "description": "고정된 메시지 목록 조회",
+          "discordjs_method": "channel.messages.fetchPinned()",
+          "permissions": ["VIEW_CHANNEL", "READ_MESSAGE_HISTORY"],
+          "triggers": ["고정 메시지", "핀 조회", "pinned messages"]
+        },
+        {
+          "name": "Pin Message",
+          "method": "PUT",
+          "path": "/channels/{channel.id}/pins/{message.id}",
+          "description": "메시지 고정 (최대 50개)",
+          "discordjs_method": "message.pin()",
+          "permissions": ["MANAGE_MESSAGES"],
+          "triggers": ["메시지 고정", "pin message"]
+        },
+        {
+          "name": "Unpin Message",
+          "method": "DELETE",
+          "path": "/channels/{channel.id}/pins/{message.id}",
+          "description": "메시지 고정 해제",
+          "discordjs_method": "message.unpin()",
+          "permissions": ["MANAGE_MESSAGES"],
+          "triggers": ["고정 해제", "unpin message"]
+        }
+      ]
+    },
+    {
+      "id": "reaction",
+      "name": "리액션 (Reaction)",
+      "description": "메시지에 대한 이모지 반응 추가, 삭제, 조회",
+      "endpoints": [
+        {
+          "name": "Create Reaction",
+          "method": "PUT",
+          "path": "/channels/{channel.id}/messages/{message.id}/reactions/{emoji}/@me",
+          "description": "메시지에 이모지 반응 추가",
+          "discordjs_method": "message.react(emoji)",
+          "permissions": ["READ_MESSAGE_HISTORY", "ADD_REACTIONS"],
+          "triggers": ["리액션 추가", "이모지 반응", "react"]
+        },
+        {
+          "name": "Delete Own Reaction",
+          "method": "DELETE",
+          "path": "/channels/{channel.id}/messages/{message.id}/reactions/{emoji}/@me",
+          "description": "자신의 리액션 삭제",
+          "discordjs_method": "reaction.users.remove(client.user.id)",
+          "permissions": [],
+          "triggers": ["내 리액션 삭제"]
+        },
+        {
+          "name": "Delete User Reaction",
+          "method": "DELETE",
+          "path": "/channels/{channel.id}/messages/{message.id}/reactions/{emoji}/{user.id}",
+          "description": "특정 사용자의 리액션 삭제",
+          "discordjs_method": "reaction.users.remove(userId)",
+          "permissions": ["MANAGE_MESSAGES"],
+          "triggers": ["사용자 리액션 삭제"]
+        },
+        {
+          "name": "Get Reactions",
+          "method": "GET",
+          "path": "/channels/{channel.id}/messages/{message.id}/reactions/{emoji}",
+          "description": "특정 이모지에 반응한 사용자 목록 조회",
+          "discordjs_method": "reaction.users.fetch()",
+          "permissions": ["VIEW_CHANNEL", "READ_MESSAGE_HISTORY"],
+          "triggers": ["리액션 목록", "반응 사용자 조회"]
+        },
+        {
+          "name": "Delete All Reactions",
+          "method": "DELETE",
+          "path": "/channels/{channel.id}/messages/{message.id}/reactions",
+          "description": "메시지의 모든 리액션 삭제",
+          "discordjs_method": "message.reactions.removeAll()",
+          "permissions": ["MANAGE_MESSAGES"],
+          "triggers": ["모든 리액션 삭제", "리액션 전체 삭제"]
+        },
+        {
+          "name": "Delete All Reactions for Emoji",
+          "method": "DELETE",
+          "path": "/channels/{channel.id}/messages/{message.id}/reactions/{emoji}",
+          "description": "특정 이모지의 모든 리액션 삭제",
+          "discordjs_method": "reaction.remove()",
+          "permissions": ["MANAGE_MESSAGES"],
+          "triggers": ["특정 이모지 리액션 전체 삭제"]
+        }
+      ]
+    },
+    {
+      "id": "thread",
+      "name": "스레드 (Thread)",
+      "description": "스레드 생성, 관리, 조회 관련 작업",
+      "endpoints": [
+        {
+          "name": "Start Thread from Message",
+          "method": "POST",
+          "path": "/channels/{channel.id}/messages/{message.id}/threads",
+          "description": "기존 메시지에서 스레드 생성",
+          "discordjs_method": "message.startThread({ name, autoArchiveDuration, reason })",
+          "permissions": ["CREATE_PUBLIC_THREADS"],
+          "triggers": ["스레드 생성", "메시지 스레드", "start thread"]
+        },
+        {
+          "name": "Start Thread without Message",
+          "method": "POST",
+          "path": "/channels/{channel.id}/threads",
+          "description": "메시지 없이 스레드 생성",
+          "discordjs_method": "channel.threads.create({ name, autoArchiveDuration, type, ... })",
+          "permissions": ["CREATE_PUBLIC_THREADS"],
+          "triggers": ["빈 스레드 생성"]
+        },
+        {
+          "name": "Start Thread in Forum/Media Channel",
+          "method": "POST",
+          "path": "/channels/{channel.id}/threads",
+          "description": "포럼/미디어 채널에서 스레드(포스트) 생성",
+          "discordjs_method": "forumChannel.threads.create({ name, message, appliedTags, ... })",
+          "permissions": ["SEND_MESSAGES"],
+          "triggers": ["포럼 포스트", "포럼 글"]
+        },
+        {
+          "name": "Join Thread",
+          "method": "PUT",
+          "path": "/channels/{channel.id}/thread-members/@me",
+          "description": "스레드 참여",
+          "discordjs_method": "thread.join()",
+          "permissions": [],
+          "triggers": ["스레드 참여", "join thread"]
+        },
+        {
+          "name": "Add Thread Member",
+          "method": "PUT",
+          "path": "/channels/{channel.id}/thread-members/{user.id}",
+          "description": "스레드에 멤버 추가",
+          "discordjs_method": "thread.members.add(userId)",
+          "permissions": [],
+          "triggers": ["스레드 멤버 추가"]
+        },
+        {
+          "name": "Leave Thread",
+          "method": "DELETE",
+          "path": "/channels/{channel.id}/thread-members/@me",
+          "description": "스레드 나가기",
+          "discordjs_method": "thread.leave()",
+          "permissions": [],
+          "triggers": ["스레드 나가기"]
+        },
+        {
+          "name": "Remove Thread Member",
+          "method": "DELETE",
+          "path": "/channels/{channel.id}/thread-members/{user.id}",
+          "description": "스레드에서 멤버 제거",
+          "discordjs_method": "thread.members.remove(userId)",
+          "permissions": ["MANAGE_THREADS"],
+          "triggers": ["스레드 멤버 제거"]
+        },
+        {
+          "name": "Get Thread Member",
+          "method": "GET",
+          "path": "/channels/{channel.id}/thread-members/{user.id}",
+          "description": "스레드 멤버 정보 조회",
+          "discordjs_method": "thread.members.fetch(userId)",
+          "permissions": [],
+          "triggers": ["스레드 멤버 조회"]
+        },
+        {
+          "name": "List Thread Members",
+          "method": "GET",
+          "path": "/channels/{channel.id}/thread-members",
+          "description": "스레드 멤버 목록 조회",
+          "discordjs_method": "thread.members.fetch()",
+          "permissions": ["GUILD_MEMBERS intent"],
+          "triggers": ["스레드 멤버 목록"]
+        },
+        {
+          "name": "List Public Archived Threads",
+          "method": "GET",
+          "path": "/channels/{channel.id}/threads/archived/public",
+          "description": "공개 보관된 스레드 목록",
+          "discordjs_method": "channel.threads.fetchArchived({ type: 'public' })",
+          "permissions": ["READ_MESSAGE_HISTORY"],
+          "triggers": ["보관 스레드 조회"]
+        },
+        {
+          "name": "List Private Archived Threads",
+          "method": "GET",
+          "path": "/channels/{channel.id}/threads/archived/private",
+          "description": "비공개 보관된 스레드 목록",
+          "discordjs_method": "channel.threads.fetchArchived({ type: 'private' })",
+          "permissions": ["READ_MESSAGE_HISTORY", "MANAGE_THREADS"],
+          "triggers": ["비공개 스레드 조회"]
+        },
+        {
+          "name": "List Active Guild Threads",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/threads/active",
+          "description": "서버의 활성 스레드 목록",
+          "discordjs_method": "guild.channels.fetchActiveThreads()",
+          "permissions": [],
+          "triggers": ["활성 스레드 목록"]
+        }
+      ]
+    },
+    {
+      "id": "guild",
+      "name": "서버/길드 (Guild)",
+      "description": "서버 생성, 조회, 수정, 삭제 및 서버 관련 설정",
+      "endpoints": [
+        {
+          "name": "Create Guild",
+          "method": "POST",
+          "path": "/guilds",
+          "description": "서버 생성 (봇이 10개 미만 서버에 있을 때만 가능)",
+          "discordjs_method": "client.guilds.create({ name, ... })",
+          "permissions": [],
+          "triggers": ["서버 생성", "길드 생성"]
+        },
+        {
+          "name": "Get Guild",
+          "method": "GET",
+          "path": "/guilds/{guild.id}",
+          "description": "서버 정보 조회",
+          "discordjs_method": "client.guilds.fetch(guildId)",
+          "permissions": [],
+          "triggers": ["서버 정보", "길드 조회"]
+        },
+        {
+          "name": "Get Guild Preview",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/preview",
+          "description": "서버 미리보기 (공개 서버)",
+          "discordjs_method": "guild.fetchPreview()",
+          "permissions": [],
+          "triggers": ["서버 미리보기"]
+        },
+        {
+          "name": "Modify Guild",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}",
+          "description": "서버 설정 수정 (이름, 아이콘, 확인 레벨 등)",
+          "discordjs_method": "guild.edit({ name, icon, verificationLevel, ... })",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["서버 수정", "서버 설정 변경"]
+        },
+        {
+          "name": "Delete Guild",
+          "method": "DELETE",
+          "path": "/guilds/{guild.id}",
+          "description": "서버 삭제 (소유자만 가능)",
+          "discordjs_method": "guild.delete()",
+          "permissions": ["GUILD_OWNER"],
+          "triggers": ["서버 삭제"]
+        },
+        {
+          "name": "Get Guild Channels",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/channels",
+          "description": "서버 채널 목록 조회",
+          "discordjs_method": "guild.channels.fetch()",
+          "permissions": [],
+          "triggers": ["서버 채널 목록"]
+        },
+        {
+          "name": "Create Guild Channel",
+          "method": "POST",
+          "path": "/guilds/{guild.id}/channels",
+          "description": "서버에 채널 생성",
+          "discordjs_method": "guild.channels.create({ name, type, ... })",
+          "permissions": ["MANAGE_CHANNELS"],
+          "triggers": ["채널 생성", "새 채널"]
+        },
+        {
+          "name": "Modify Guild Channel Positions",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/channels",
+          "description": "채널 순서 변경",
+          "discordjs_method": "channel.setPosition(position)",
+          "permissions": ["MANAGE_CHANNELS"],
+          "triggers": ["채널 순서", "채널 위치"]
+        },
+        {
+          "name": "Get Guild Widget Settings",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/widget",
+          "description": "서버 위젯 설정 조회",
+          "discordjs_method": "guild.fetchWidget()",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["위젯 설정"]
+        },
+        {
+          "name": "Modify Guild Widget",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/widget",
+          "description": "서버 위젯 설정 수정",
+          "discordjs_method": "guild.editWidget({ enabled, channel })",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["위젯 수정"]
+        },
+        {
+          "name": "Get Guild Vanity URL",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/vanity-url",
+          "description": "서버 커스텀 URL 조회",
+          "discordjs_method": "guild.fetchVanityData()",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["커스텀 URL", "vanity url"]
+        },
+        {
+          "name": "Get Guild Welcome Screen",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/welcome-screen",
+          "description": "서버 환영 화면 조회",
+          "discordjs_method": "guild.fetchWelcomeScreen()",
+          "permissions": [],
+          "triggers": ["환영 화면"]
+        },
+        {
+          "name": "Modify Guild Welcome Screen",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/welcome-screen",
+          "description": "서버 환영 화면 수정",
+          "discordjs_method": "guild.editWelcomeScreen({ ... })",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["환영 화면 수정"]
+        },
+        {
+          "name": "Get Guild Onboarding",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/onboarding",
+          "description": "서버 온보딩 설정 조회",
+          "discordjs_method": "guild.fetchOnboarding()",
+          "permissions": [],
+          "triggers": ["온보딩 조회"]
+        },
+        {
+          "name": "Modify Guild Onboarding",
+          "method": "PUT",
+          "path": "/guilds/{guild.id}/onboarding",
+          "description": "서버 온보딩 설정 수정",
+          "discordjs_method": "guild.editOnboarding({ ... })",
+          "permissions": ["MANAGE_GUILD", "MANAGE_ROLES"],
+          "triggers": ["온보딩 수정"]
+        }
+      ]
+    },
+    {
+      "id": "guild_member",
+      "name": "서버 멤버 (Guild Member)",
+      "description": "서버 멤버 조회, 추가, 수정, 추방, 차단 관련 작업",
+      "endpoints": [
+        {
+          "name": "Get Guild Member",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/members/{user.id}",
+          "description": "서버 멤버 정보 조회",
+          "discordjs_method": "guild.members.fetch(userId)",
+          "permissions": [],
+          "triggers": ["멤버 조회", "사용자 정보"]
+        },
+        {
+          "name": "List Guild Members",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/members",
+          "description": "서버 멤버 목록 조회 (최대 1000, 페이지네이션)",
+          "discordjs_method": "guild.members.fetch({ limit, after })",
+          "permissions": ["GUILD_MEMBERS intent"],
+          "triggers": ["멤버 목록", "전체 멤버"]
+        },
+        {
+          "name": "Search Guild Members",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/members/search",
+          "description": "서버 멤버 검색 (닉네임/사용자명 기준)",
+          "discordjs_method": "guild.members.search({ query, limit })",
+          "permissions": [],
+          "triggers": ["멤버 검색", "사용자 검색"]
+        },
+        {
+          "name": "Add Guild Member",
+          "method": "PUT",
+          "path": "/guilds/{guild.id}/members/{user.id}",
+          "description": "서버에 멤버 추가 (OAuth2 access_token 필요)",
+          "discordjs_method": "guild.members.add(userId, { accessToken })",
+          "permissions": ["CREATE_INSTANT_INVITE"],
+          "triggers": ["멤버 추가"]
+        },
+        {
+          "name": "Modify Guild Member",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/members/{user.id}",
+          "description": "멤버 수정 (닉네임, 역할, 뮤트, 음소거, 채널 이동 등)",
+          "discordjs_method": "member.edit({ nick, roles, mute, deaf, channel, ... })",
+          "permissions": ["MANAGE_NICKNAMES", "MANAGE_ROLES", "MUTE_MEMBERS", "DEAFEN_MEMBERS", "MOVE_MEMBERS"],
+          "triggers": ["멤버 수정", "닉네임 변경", "역할 부여", "뮤트"]
+        },
+        {
+          "name": "Modify Current Member",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/members/@me",
+          "description": "봇 자신의 닉네임 수정",
+          "discordjs_method": "guild.members.me.setNickname(nick)",
+          "permissions": ["CHANGE_NICKNAME"],
+          "triggers": ["봇 닉네임 변경"]
+        },
+        {
+          "name": "Add Guild Member Role",
+          "method": "PUT",
+          "path": "/guilds/{guild.id}/members/{user.id}/roles/{role.id}",
+          "description": "멤버에게 역할 추가",
+          "discordjs_method": "member.roles.add(roleId)",
+          "permissions": ["MANAGE_ROLES"],
+          "triggers": ["역할 추가", "역할 부여", "add role"]
+        },
+        {
+          "name": "Remove Guild Member Role",
+          "method": "DELETE",
+          "path": "/guilds/{guild.id}/members/{user.id}/roles/{role.id}",
+          "description": "멤버에서 역할 제거",
+          "discordjs_method": "member.roles.remove(roleId)",
+          "permissions": ["MANAGE_ROLES"],
+          "triggers": ["역할 제거", "역할 삭제", "remove role"]
+        },
+        {
+          "name": "Remove Guild Member (Kick)",
+          "method": "DELETE",
+          "path": "/guilds/{guild.id}/members/{user.id}",
+          "description": "멤버 추방 (킥)",
+          "discordjs_method": "member.kick(reason)",
+          "permissions": ["KICK_MEMBERS"],
+          "triggers": ["킥", "추방", "kick"]
+        },
+        {
+          "name": "Get Guild Bans",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/bans",
+          "description": "차단된 사용자 목록 조회",
+          "discordjs_method": "guild.bans.fetch()",
+          "permissions": ["BAN_MEMBERS"],
+          "triggers": ["차단 목록", "ban list"]
+        },
+        {
+          "name": "Get Guild Ban",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/bans/{user.id}",
+          "description": "특정 사용자 차단 정보 조회",
+          "discordjs_method": "guild.bans.fetch(userId)",
+          "permissions": ["BAN_MEMBERS"],
+          "triggers": ["차단 정보 조회"]
+        },
+        {
+          "name": "Create Guild Ban",
+          "method": "PUT",
+          "path": "/guilds/{guild.id}/bans/{user.id}",
+          "description": "사용자 차단 (밴)",
+          "discordjs_method": "member.ban({ reason, deleteMessageSeconds })",
+          "permissions": ["BAN_MEMBERS"],
+          "triggers": ["차단", "밴", "ban"]
+        },
+        {
+          "name": "Remove Guild Ban",
+          "method": "DELETE",
+          "path": "/guilds/{guild.id}/bans/{user.id}",
+          "description": "차단 해제 (언밴)",
+          "discordjs_method": "guild.members.unban(userId, reason)",
+          "permissions": ["BAN_MEMBERS"],
+          "triggers": ["차단 해제", "언밴", "unban"]
+        },
+        {
+          "name": "Bulk Guild Ban",
+          "method": "POST",
+          "path": "/guilds/{guild.id}/bulk-ban",
+          "description": "최대 200명 일괄 차단",
+          "discordjs_method": "guild.members.bulkBan(userIds, { ... })",
+          "permissions": ["BAN_MEMBERS", "MANAGE_GUILD"],
+          "triggers": ["일괄 차단", "bulk ban"]
+        },
+        {
+          "name": "Get Guild Prune Count",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/prune",
+          "description": "비활성 멤버 정리 대상 수 확인",
+          "discordjs_method": "guild.members.prune({ dry: true, days })",
+          "permissions": ["KICK_MEMBERS"],
+          "triggers": ["정리 대상 수"]
+        },
+        {
+          "name": "Begin Guild Prune",
+          "method": "POST",
+          "path": "/guilds/{guild.id}/prune",
+          "description": "비활성 멤버 정리 실행",
+          "discordjs_method": "guild.members.prune({ days, roles, ... })",
+          "permissions": ["KICK_MEMBERS"],
+          "triggers": ["멤버 정리", "prune"]
+        }
+      ]
+    },
+    {
+      "id": "role",
+      "name": "역할 (Role)",
+      "description": "서버 역할의 CRUD 및 순서 관리",
+      "endpoints": [
+        {
+          "name": "Get Guild Roles",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/roles",
+          "description": "서버 역할 목록 조회",
+          "discordjs_method": "guild.roles.fetch()",
+          "permissions": [],
+          "triggers": ["역할 목록", "역할 조회"]
+        },
+        {
+          "name": "Create Guild Role",
+          "method": "POST",
+          "path": "/guilds/{guild.id}/roles",
+          "description": "새 역할 생성",
+          "discordjs_method": "guild.roles.create({ name, color, permissions, hoist, mentionable, ... })",
+          "permissions": ["MANAGE_ROLES"],
+          "triggers": ["역할 생성", "새 역할", "create role"]
+        },
+        {
+          "name": "Modify Guild Role Positions",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/roles",
+          "description": "역할 순서 변경",
+          "discordjs_method": "role.setPosition(position)",
+          "permissions": ["MANAGE_ROLES"],
+          "triggers": ["역할 순서"]
+        },
+        {
+          "name": "Modify Guild Role",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/roles/{role.id}",
+          "description": "역할 수정 (이름, 색상, 권한 등)",
+          "discordjs_method": "role.edit({ name, color, permissions, hoist, mentionable, ... })",
+          "permissions": ["MANAGE_ROLES"],
+          "triggers": ["역할 수정", "역할 변경"]
+        },
+        {
+          "name": "Delete Guild Role",
+          "method": "DELETE",
+          "path": "/guilds/{guild.id}/roles/{role.id}",
+          "description": "역할 삭제",
+          "discordjs_method": "role.delete(reason)",
+          "permissions": ["MANAGE_ROLES"],
+          "triggers": ["역할 삭제", "delete role"]
+        }
+      ]
+    },
+    {
+      "id": "emoji",
+      "name": "이모지 (Emoji)",
+      "description": "커스텀 이모지 관련 CRUD",
+      "endpoints": [
+        {
+          "name": "List Guild Emojis",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/emojis",
+          "description": "서버 커스텀 이모지 목록 조회",
+          "discordjs_method": "guild.emojis.fetch()",
+          "permissions": [],
+          "triggers": ["이모지 목록"]
+        },
+        {
+          "name": "Get Guild Emoji",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/emojis/{emoji.id}",
+          "description": "특정 이모지 조회",
+          "discordjs_method": "guild.emojis.fetch(emojiId)",
+          "permissions": [],
+          "triggers": ["이모지 조회"]
+        },
+        {
+          "name": "Create Guild Emoji",
+          "method": "POST",
+          "path": "/guilds/{guild.id}/emojis",
+          "description": "커스텀 이모지 생성",
+          "discordjs_method": "guild.emojis.create({ attachment, name, roles })",
+          "permissions": ["MANAGE_GUILD_EXPRESSIONS"],
+          "triggers": ["이모지 생성", "이모지 추가"]
+        },
+        {
+          "name": "Modify Guild Emoji",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/emojis/{emoji.id}",
+          "description": "이모지 수정 (이름, 사용 가능 역할)",
+          "discordjs_method": "emoji.edit({ name, roles })",
+          "permissions": ["MANAGE_GUILD_EXPRESSIONS"],
+          "triggers": ["이모지 수정"]
+        },
+        {
+          "name": "Delete Guild Emoji",
+          "method": "DELETE",
+          "path": "/guilds/{guild.id}/emojis/{emoji.id}",
+          "description": "이모지 삭제",
+          "discordjs_method": "emoji.delete(reason)",
+          "permissions": ["MANAGE_GUILD_EXPRESSIONS"],
+          "triggers": ["이모지 삭제"]
+        }
+      ]
+    },
+    {
+      "id": "sticker",
+      "name": "스티커 (Sticker)",
+      "description": "서버 스티커 관련 CRUD",
+      "endpoints": [
+        {
+          "name": "List Guild Stickers",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/stickers",
+          "description": "서버 스티커 목록",
+          "discordjs_method": "guild.stickers.fetch()",
+          "permissions": ["MANAGE_GUILD_EXPRESSIONS"],
+          "triggers": ["스티커 목록"]
+        },
+        {
+          "name": "Get Guild Sticker",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/stickers/{sticker.id}",
+          "description": "특정 스티커 조회",
+          "discordjs_method": "guild.stickers.fetch(stickerId)",
+          "permissions": [],
+          "triggers": ["스티커 조회"]
+        },
+        {
+          "name": "Create Guild Sticker",
+          "method": "POST",
+          "path": "/guilds/{guild.id}/stickers",
+          "description": "서버 스티커 생성",
+          "discordjs_method": "guild.stickers.create({ file, name, tags, description })",
+          "permissions": ["MANAGE_GUILD_EXPRESSIONS"],
+          "triggers": ["스티커 생성"]
+        },
+        {
+          "name": "Modify Guild Sticker",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/stickers/{sticker.id}",
+          "description": "스티커 수정",
+          "discordjs_method": "sticker.edit({ name, description, tags })",
+          "permissions": ["MANAGE_GUILD_EXPRESSIONS"],
+          "triggers": ["스티커 수정"]
+        },
+        {
+          "name": "Delete Guild Sticker",
+          "method": "DELETE",
+          "path": "/guilds/{guild.id}/stickers/{sticker.id}",
+          "description": "스티커 삭제",
+          "discordjs_method": "sticker.delete(reason)",
+          "permissions": ["MANAGE_GUILD_EXPRESSIONS"],
+          "triggers": ["스티커 삭제"]
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "name": "음성 (Voice)",
+      "description": "음성 채널 및 음성 상태 관련 작업",
+      "endpoints": [
+        {
+          "name": "List Voice Regions",
+          "method": "GET",
+          "path": "/voice/regions",
+          "description": "사용 가능한 음성 리전 목록",
+          "discordjs_method": "client.fetchVoiceRegions()",
+          "permissions": [],
+          "triggers": ["음성 리전", "voice region"]
+        },
+        {
+          "name": "Get Guild Voice Regions",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/regions",
+          "description": "서버의 음성 리전 목록",
+          "discordjs_method": "guild.fetchVoiceRegions()",
+          "permissions": [],
+          "triggers": ["서버 음성 리전"]
+        },
+        {
+          "name": "Modify Current User Voice State",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/voice-states/@me",
+          "description": "봇의 음성 상태 변경 (스테이지 채널 발언 요청 등)",
+          "discordjs_method": "guild.members.me.voice.setRequestToSpeak(true/false)",
+          "permissions": ["MUTE_MEMBERS", "REQUEST_TO_SPEAK"],
+          "triggers": ["음성 상태 변경", "발언 요청"]
+        },
+        {
+          "name": "Modify User Voice State",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/voice-states/{user.id}",
+          "description": "다른 사용자의 음성 상태 변경",
+          "discordjs_method": "member.voice.setMute() / member.voice.setDeaf() / member.voice.setChannel()",
+          "permissions": ["MUTE_MEMBERS"],
+          "triggers": ["사용자 음성 상태", "뮤트", "음소거", "채널 이동"]
+        }
+      ]
+    },
+    {
+      "id": "invite",
+      "name": "초대 (Invite)",
+      "description": "초대 조회 및 삭제",
+      "endpoints": [
+        {
+          "name": "Get Invite",
+          "method": "GET",
+          "path": "/invites/{invite.code}",
+          "description": "초대 코드 정보 조회",
+          "discordjs_method": "client.fetchInvite(code)",
+          "permissions": [],
+          "triggers": ["초대 정보", "invite 조회"]
+        },
+        {
+          "name": "Delete Invite",
+          "method": "DELETE",
+          "path": "/invites/{invite.code}",
+          "description": "초대 삭제",
+          "discordjs_method": "invite.delete(reason)",
+          "permissions": ["MANAGE_CHANNELS"],
+          "triggers": ["초대 삭제"]
+        },
+        {
+          "name": "Get Guild Invites",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/invites",
+          "description": "서버의 모든 초대 목록",
+          "discordjs_method": "guild.invites.fetch()",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["서버 초대 목록"]
+        }
+      ]
+    },
+    {
+      "id": "webhook",
+      "name": "웹훅 (Webhook)",
+      "description": "웹훅 생성, 조회, 수정, 삭제, 실행",
+      "endpoints": [
+        {
+          "name": "Create Webhook",
+          "method": "POST",
+          "path": "/channels/{channel.id}/webhooks",
+          "description": "채널에 웹훅 생성",
+          "discordjs_method": "channel.createWebhook({ name, avatar, reason })",
+          "permissions": ["MANAGE_WEBHOOKS"],
+          "triggers": ["웹훅 생성", "create webhook"]
+        },
+        {
+          "name": "Get Channel Webhooks",
+          "method": "GET",
+          "path": "/channels/{channel.id}/webhooks",
+          "description": "채널의 웹훅 목록",
+          "discordjs_method": "channel.fetchWebhooks()",
+          "permissions": ["MANAGE_WEBHOOKS"],
+          "triggers": ["채널 웹훅 목록"]
+        },
+        {
+          "name": "Get Guild Webhooks",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/webhooks",
+          "description": "서버의 모든 웹훅 목록",
+          "discordjs_method": "guild.fetchWebhooks()",
+          "permissions": ["MANAGE_WEBHOOKS"],
+          "triggers": ["서버 웹훅 목록"]
+        },
+        {
+          "name": "Get Webhook",
+          "method": "GET",
+          "path": "/webhooks/{webhook.id}",
+          "description": "웹훅 정보 조회",
+          "discordjs_method": "client.fetchWebhook(webhookId)",
+          "permissions": ["MANAGE_WEBHOOKS"],
+          "triggers": ["웹훅 조회"]
+        },
+        {
+          "name": "Modify Webhook",
+          "method": "PATCH",
+          "path": "/webhooks/{webhook.id}",
+          "description": "웹훅 수정 (이름, 아바타, 채널 등)",
+          "discordjs_method": "webhook.edit({ name, avatar, channel, reason })",
+          "permissions": ["MANAGE_WEBHOOKS"],
+          "triggers": ["웹훅 수정"]
+        },
+        {
+          "name": "Delete Webhook",
+          "method": "DELETE",
+          "path": "/webhooks/{webhook.id}",
+          "description": "웹훅 삭제",
+          "discordjs_method": "webhook.delete(reason)",
+          "permissions": ["MANAGE_WEBHOOKS"],
+          "triggers": ["웹훅 삭제"]
+        },
+        {
+          "name": "Execute Webhook",
+          "method": "POST",
+          "path": "/webhooks/{webhook.id}/{webhook.token}",
+          "description": "웹훅 실행 (메시지 전송, 인증 불필요)",
+          "discordjs_method": "webhook.send({ content, embeds, files, ... })",
+          "permissions": [],
+          "triggers": ["웹훅 실행", "웹훅 메시지"]
+        },
+        {
+          "name": "Get Webhook Message",
+          "method": "GET",
+          "path": "/webhooks/{webhook.id}/{webhook.token}/messages/{message.id}",
+          "description": "웹훅으로 보낸 메시지 조회",
+          "discordjs_method": "webhook.fetchMessage(messageId)",
+          "permissions": [],
+          "triggers": ["웹훅 메시지 조회"]
+        },
+        {
+          "name": "Edit Webhook Message",
+          "method": "PATCH",
+          "path": "/webhooks/{webhook.id}/{webhook.token}/messages/{message.id}",
+          "description": "웹훅 메시지 수정",
+          "discordjs_method": "webhook.editMessage(messageId, { content, embeds, ... })",
+          "permissions": [],
+          "triggers": ["웹훅 메시지 수정"]
+        },
+        {
+          "name": "Delete Webhook Message",
+          "method": "DELETE",
+          "path": "/webhooks/{webhook.id}/{webhook.token}/messages/{message.id}",
+          "description": "웹훅 메시지 삭제",
+          "discordjs_method": "webhook.deleteMessage(messageId)",
+          "permissions": [],
+          "triggers": ["웹훅 메시지 삭제"]
+        }
+      ]
+    },
+    {
+      "id": "interaction",
+      "name": "인터랙션 / 슬래시 명령어 (Interaction & Application Commands)",
+      "description": "슬래시 명령어 등록, 인터랙션 응답 처리",
+      "endpoints": [
+        {
+          "name": "Get Global Application Commands",
+          "method": "GET",
+          "path": "/applications/{application.id}/commands",
+          "description": "글로벌 슬래시 명령어 목록 조회",
+          "discordjs_method": "client.application.commands.fetch()",
+          "permissions": [],
+          "triggers": ["글로벌 명령어 목록"]
+        },
+        {
+          "name": "Create Global Application Command",
+          "method": "POST",
+          "path": "/applications/{application.id}/commands",
+          "description": "글로벌 슬래시 명령어 생성",
+          "discordjs_method": "client.application.commands.create({ name, description, options, ... })",
+          "permissions": [],
+          "triggers": ["슬래시 명령어 생성", "글로벌 명령어 등록"]
+        },
+        {
+          "name": "Bulk Overwrite Global Application Commands",
+          "method": "PUT",
+          "path": "/applications/{application.id}/commands",
+          "description": "글로벌 명령어 일괄 덮어쓰기",
+          "discordjs_method": "client.application.commands.set([...])",
+          "permissions": [],
+          "triggers": ["명령어 일괄 등록"]
+        },
+        {
+          "name": "Get Guild Application Commands",
+          "method": "GET",
+          "path": "/applications/{application.id}/guilds/{guild.id}/commands",
+          "description": "서버별 슬래시 명령어 목록",
+          "discordjs_method": "guild.commands.fetch()",
+          "permissions": [],
+          "triggers": ["서버 명령어 목록"]
+        },
+        {
+          "name": "Create Guild Application Command",
+          "method": "POST",
+          "path": "/applications/{application.id}/guilds/{guild.id}/commands",
+          "description": "서버별 슬래시 명령어 생성",
+          "discordjs_method": "guild.commands.create({ name, description, options, ... })",
+          "permissions": [],
+          "triggers": ["서버 명령어 등록"]
+        },
+        {
+          "name": "Edit Application Command",
+          "method": "PATCH",
+          "path": "/applications/{application.id}/commands/{command.id}",
+          "description": "슬래시 명령어 수정",
+          "discordjs_method": "command.edit({ name, description, options })",
+          "permissions": [],
+          "triggers": ["명령어 수정"]
+        },
+        {
+          "name": "Delete Application Command",
+          "method": "DELETE",
+          "path": "/applications/{application.id}/commands/{command.id}",
+          "description": "슬래시 명령어 삭제",
+          "discordjs_method": "command.delete()",
+          "permissions": [],
+          "triggers": ["명령어 삭제"]
+        },
+        {
+          "name": "Get Application Command Permissions",
+          "method": "GET",
+          "path": "/applications/{application.id}/guilds/{guild.id}/commands/{command.id}/permissions",
+          "description": "명령어 권한 설정 조회",
+          "discordjs_method": "command.permissions.fetch({ guild })",
+          "permissions": [],
+          "triggers": ["명령어 권한 조회"]
+        },
+        {
+          "name": "Create Interaction Response",
+          "method": "POST",
+          "path": "/interactions/{interaction.id}/{interaction.token}/callback",
+          "description": "인터랙션에 초기 응답",
+          "discordjs_method": "interaction.reply({ content, embeds, ephemeral, ... })",
+          "permissions": [],
+          "triggers": ["인터랙션 응답", "명령어 응답"]
+        },
+        {
+          "name": "Edit Original Interaction Response",
+          "method": "PATCH",
+          "path": "/webhooks/{application.id}/{interaction.token}/messages/@original",
+          "description": "인터랙션 원본 응답 수정",
+          "discordjs_method": "interaction.editReply({ content, embeds, ... })",
+          "permissions": [],
+          "triggers": ["응답 수정"]
+        },
+        {
+          "name": "Delete Original Interaction Response",
+          "method": "DELETE",
+          "path": "/webhooks/{application.id}/{interaction.token}/messages/@original",
+          "description": "인터랙션 원본 응답 삭제",
+          "discordjs_method": "interaction.deleteReply()",
+          "permissions": [],
+          "triggers": ["응답 삭제"]
+        },
+        {
+          "name": "Create Followup Message",
+          "method": "POST",
+          "path": "/webhooks/{application.id}/{interaction.token}",
+          "description": "인터랙션 후속 메시지 전송",
+          "discordjs_method": "interaction.followUp({ content, ephemeral, ... })",
+          "permissions": [],
+          "triggers": ["후속 메시지", "followup"]
+        }
+      ]
+    },
+    {
+      "id": "user",
+      "name": "사용자 (User)",
+      "description": "사용자 정보 조회 및 DM 관련",
+      "endpoints": [
+        {
+          "name": "Get Current User",
+          "method": "GET",
+          "path": "/users/@me",
+          "description": "봇 자신의 정보 조회",
+          "discordjs_method": "client.user",
+          "permissions": [],
+          "triggers": ["봇 정보", "내 정보"]
+        },
+        {
+          "name": "Get User",
+          "method": "GET",
+          "path": "/users/{user.id}",
+          "description": "사용자 정보 조회",
+          "discordjs_method": "client.users.fetch(userId)",
+          "permissions": [],
+          "triggers": ["사용자 조회", "유저 정보"]
+        },
+        {
+          "name": "Modify Current User",
+          "method": "PATCH",
+          "path": "/users/@me",
+          "description": "봇의 사용자명, 아바타 수정",
+          "discordjs_method": "client.user.setUsername(name) / client.user.setAvatar(avatar)",
+          "permissions": [],
+          "triggers": ["봇 이름 변경", "봇 아바타"]
+        },
+        {
+          "name": "Get Current User Guilds",
+          "method": "GET",
+          "path": "/users/@me/guilds",
+          "description": "봇이 참여한 서버 목록",
+          "discordjs_method": "client.guilds.cache",
+          "permissions": [],
+          "triggers": ["참여 서버 목록"]
+        },
+        {
+          "name": "Leave Guild",
+          "method": "DELETE",
+          "path": "/users/@me/guilds/{guild.id}",
+          "description": "봇이 서버에서 나가기",
+          "discordjs_method": "guild.leave()",
+          "permissions": [],
+          "triggers": ["서버 나가기", "leave guild"]
+        },
+        {
+          "name": "Create DM",
+          "method": "POST",
+          "path": "/users/@me/channels",
+          "description": "DM 채널 생성",
+          "discordjs_method": "user.createDM()",
+          "permissions": [],
+          "triggers": ["DM 생성", "다이렉트 메시지"]
+        }
+      ]
+    },
+    {
+      "id": "audit_log",
+      "name": "감사 로그 (Audit Log)",
+      "description": "서버 감사 로그 조회",
+      "endpoints": [
+        {
+          "name": "Get Guild Audit Log",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/audit-logs",
+          "description": "서버 감사 로그 조회 (사용자별, 액션별 필터 가능)",
+          "discordjs_method": "guild.fetchAuditLogs({ limit, user, type })",
+          "permissions": ["VIEW_AUDIT_LOG"],
+          "triggers": ["감사 로그", "audit log", "활동 기록"]
+        }
+      ]
+    },
+    {
+      "id": "scheduled_event",
+      "name": "예정 이벤트 (Scheduled Event)",
+      "description": "서버 예정 이벤트의 CRUD",
+      "endpoints": [
+        {
+          "name": "List Scheduled Events",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/scheduled-events",
+          "description": "서버 예정 이벤트 목록",
+          "discordjs_method": "guild.scheduledEvents.fetch()",
+          "permissions": [],
+          "triggers": ["이벤트 목록", "예정 이벤트"]
+        },
+        {
+          "name": "Create Scheduled Event",
+          "method": "POST",
+          "path": "/guilds/{guild.id}/scheduled-events",
+          "description": "예정 이벤트 생성",
+          "discordjs_method": "guild.scheduledEvents.create({ name, scheduledStartTime, ... })",
+          "permissions": ["MANAGE_EVENTS"],
+          "triggers": ["이벤트 생성"]
+        },
+        {
+          "name": "Get Scheduled Event",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/scheduled-events/{event.id}",
+          "description": "특정 이벤트 조회",
+          "discordjs_method": "guild.scheduledEvents.fetch(eventId)",
+          "permissions": [],
+          "triggers": ["이벤트 조회"]
+        },
+        {
+          "name": "Modify Scheduled Event",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/scheduled-events/{event.id}",
+          "description": "이벤트 수정",
+          "discordjs_method": "scheduledEvent.edit({ name, description, ... })",
+          "permissions": ["MANAGE_EVENTS"],
+          "triggers": ["이벤트 수정"]
+        },
+        {
+          "name": "Delete Scheduled Event",
+          "method": "DELETE",
+          "path": "/guilds/{guild.id}/scheduled-events/{event.id}",
+          "description": "이벤트 삭제",
+          "discordjs_method": "scheduledEvent.delete()",
+          "permissions": ["MANAGE_EVENTS"],
+          "triggers": ["이벤트 삭제"]
+        },
+        {
+          "name": "Get Scheduled Event Users",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/scheduled-events/{event.id}/users",
+          "description": "이벤트 참가자 목록",
+          "discordjs_method": "scheduledEvent.fetchSubscribers()",
+          "permissions": [],
+          "triggers": ["이벤트 참가자"]
+        }
+      ]
+    },
+    {
+      "id": "auto_moderation",
+      "name": "자동 조절 (Auto Moderation)",
+      "description": "자동 조절 규칙의 CRUD",
+      "endpoints": [
+        {
+          "name": "List Auto Moderation Rules",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/auto-moderation/rules",
+          "description": "자동 조절 규칙 목록",
+          "discordjs_method": "guild.autoModerationRules.fetch()",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["자동 조절 목록", "automod 규칙"]
+        },
+        {
+          "name": "Get Auto Moderation Rule",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/auto-moderation/rules/{rule.id}",
+          "description": "특정 규칙 조회",
+          "discordjs_method": "guild.autoModerationRules.fetch(ruleId)",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["자동 조절 규칙 조회"]
+        },
+        {
+          "name": "Create Auto Moderation Rule",
+          "method": "POST",
+          "path": "/guilds/{guild.id}/auto-moderation/rules",
+          "description": "자동 조절 규칙 생성",
+          "discordjs_method": "guild.autoModerationRules.create({ name, eventType, triggerType, ... })",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["자동 조절 생성", "automod 생성"]
+        },
+        {
+          "name": "Modify Auto Moderation Rule",
+          "method": "PATCH",
+          "path": "/guilds/{guild.id}/auto-moderation/rules/{rule.id}",
+          "description": "자동 조절 규칙 수정",
+          "discordjs_method": "autoModerationRule.edit({ ... })",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["자동 조절 수정"]
+        },
+        {
+          "name": "Delete Auto Moderation Rule",
+          "method": "DELETE",
+          "path": "/guilds/{guild.id}/auto-moderation/rules/{rule.id}",
+          "description": "자동 조절 규칙 삭제",
+          "discordjs_method": "autoModerationRule.delete()",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["자동 조절 삭제"]
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "name": "통합 (Integration)",
+      "description": "서버 통합 (Twitch, YouTube 등) 관리",
+      "endpoints": [
+        {
+          "name": "Get Guild Integrations",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/integrations",
+          "description": "서버 통합 목록 조회",
+          "discordjs_method": "guild.fetchIntegrations()",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["통합 목록", "integration"]
+        },
+        {
+          "name": "Delete Guild Integration",
+          "method": "DELETE",
+          "path": "/guilds/{guild.id}/integrations/{integration.id}",
+          "description": "서버 통합 삭제",
+          "discordjs_method": "N/A (REST API 직접 호출)",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["통합 삭제"]
+        }
+      ]
+    },
+    {
+      "id": "stage_instance",
+      "name": "스테이지 인스턴스 (Stage Instance)",
+      "description": "스테이지 채널 세션 관리",
+      "endpoints": [
+        {
+          "name": "Create Stage Instance",
+          "method": "POST",
+          "path": "/stage-instances",
+          "description": "스테이지 인스턴스 생성 (라이브 시작)",
+          "discordjs_method": "stageChannel.createStageInstance({ topic, privacyLevel })",
+          "permissions": ["MANAGE_CHANNELS", "MUTE_MEMBERS", "MOVE_MEMBERS"],
+          "triggers": ["스테이지 시작", "라이브 시작"]
+        },
+        {
+          "name": "Get Stage Instance",
+          "method": "GET",
+          "path": "/stage-instances/{channel.id}",
+          "description": "스테이지 인스턴스 조회",
+          "discordjs_method": "stageChannel.stageInstance",
+          "permissions": [],
+          "triggers": ["스테이지 조회"]
+        },
+        {
+          "name": "Modify Stage Instance",
+          "method": "PATCH",
+          "path": "/stage-instances/{channel.id}",
+          "description": "스테이지 인스턴스 수정",
+          "discordjs_method": "stageInstance.edit({ topic, privacyLevel })",
+          "permissions": ["MANAGE_CHANNELS", "MUTE_MEMBERS", "MOVE_MEMBERS"],
+          "triggers": ["스테이지 수정"]
+        },
+        {
+          "name": "Delete Stage Instance",
+          "method": "DELETE",
+          "path": "/stage-instances/{channel.id}",
+          "description": "스테이지 인스턴스 삭제 (라이브 종료)",
+          "discordjs_method": "stageInstance.delete()",
+          "permissions": ["MANAGE_CHANNELS", "MUTE_MEMBERS", "MOVE_MEMBERS"],
+          "triggers": ["스테이지 종료", "라이브 종료"]
+        }
+      ]
+    },
+    {
+      "id": "soundboard",
+      "name": "사운드보드 (Soundboard)",
+      "description": "사운드보드 사운드 관리",
+      "endpoints": [
+        {
+          "name": "Send Soundboard Sound",
+          "method": "POST",
+          "path": "/channels/{channel.id}/send-soundboard-sound",
+          "description": "음성 채널에서 사운드보드 사운드 재생",
+          "discordjs_method": "N/A (REST API 직접 호출)",
+          "permissions": ["SPEAK", "USE_SOUNDBOARD"],
+          "triggers": ["사운드보드 재생"]
+        },
+        {
+          "name": "List Guild Soundboard Sounds",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/soundboard-sounds",
+          "description": "서버 사운드보드 사운드 목록",
+          "discordjs_method": "guild.soundboardSounds.fetch()",
+          "permissions": [],
+          "triggers": ["사운드보드 목록"]
+        },
+        {
+          "name": "Create Guild Soundboard Sound",
+          "method": "POST",
+          "path": "/guilds/{guild.id}/soundboard-sounds",
+          "description": "사운드보드 사운드 생성",
+          "discordjs_method": "guild.soundboardSounds.create({ name, sound, ... })",
+          "permissions": ["MANAGE_GUILD_EXPRESSIONS"],
+          "triggers": ["사운드보드 생성"]
+        },
+        {
+          "name": "Delete Guild Soundboard Sound",
+          "method": "DELETE",
+          "path": "/guilds/{guild.id}/soundboard-sounds/{sound.id}",
+          "description": "사운드보드 사운드 삭제",
+          "discordjs_method": "soundboardSound.delete()",
+          "permissions": ["MANAGE_GUILD_EXPRESSIONS"],
+          "triggers": ["사운드보드 삭제"]
+        }
+      ]
+    },
+    {
+      "id": "poll",
+      "name": "투표 (Poll)",
+      "description": "메시지 투표 관련 작업",
+      "endpoints": [
+        {
+          "name": "Get Answer Voters",
+          "method": "GET",
+          "path": "/channels/{channel.id}/polls/{message.id}/answers/{answer.id}",
+          "description": "투표 답변에 투표한 사용자 목록",
+          "discordjs_method": "poll.answers.get(answerId).fetchVoters()",
+          "permissions": [],
+          "triggers": ["투표 결과", "투표자 조회"]
+        },
+        {
+          "name": "End Poll",
+          "method": "POST",
+          "path": "/channels/{channel.id}/polls/{message.id}/expire",
+          "description": "투표 즉시 종료",
+          "discordjs_method": "message.poll.end()",
+          "permissions": ["MANAGE_MESSAGES"],
+          "triggers": ["투표 종료"]
+        }
+      ]
+    },
+    {
+      "id": "application",
+      "name": "애플리케이션 (Application)",
+      "description": "봇 애플리케이션 정보 및 이모지 관리",
+      "endpoints": [
+        {
+          "name": "Get Current Application",
+          "method": "GET",
+          "path": "/applications/@me",
+          "description": "현재 봇 애플리케이션 정보 조회",
+          "discordjs_method": "client.application.fetch()",
+          "permissions": [],
+          "triggers": ["앱 정보"]
+        },
+        {
+          "name": "Edit Current Application",
+          "method": "PATCH",
+          "path": "/applications/@me",
+          "description": "봇 애플리케이션 정보 수정",
+          "discordjs_method": "client.application.edit({ ... })",
+          "permissions": [],
+          "triggers": ["앱 수정"]
+        },
+        {
+          "name": "List Application Emojis",
+          "method": "GET",
+          "path": "/applications/{application.id}/emojis",
+          "description": "앱 이모지 목록",
+          "discordjs_method": "client.application.emojis.fetch()",
+          "permissions": [],
+          "triggers": ["앱 이모지"]
+        },
+        {
+          "name": "Create Application Emoji",
+          "method": "POST",
+          "path": "/applications/{application.id}/emojis",
+          "description": "앱 이모지 생성",
+          "discordjs_method": "client.application.emojis.create({ ... })",
+          "permissions": [],
+          "triggers": ["앱 이모지 생성"]
+        }
+      ]
+    },
+    {
+      "id": "guild_template",
+      "name": "서버 템플릿 (Guild Template)",
+      "description": "서버 템플릿 생성 및 관리",
+      "endpoints": [
+        {
+          "name": "Get Guild Template",
+          "method": "GET",
+          "path": "/guilds/templates/{template.code}",
+          "description": "템플릿 조회",
+          "discordjs_method": "client.fetchGuildTemplate(code)",
+          "permissions": [],
+          "triggers": ["템플릿 조회"]
+        },
+        {
+          "name": "Create Guild from Template",
+          "method": "POST",
+          "path": "/guilds/templates/{template.code}",
+          "description": "템플릿으로 서버 생성",
+          "discordjs_method": "N/A (REST API 직접 호출)",
+          "permissions": [],
+          "triggers": ["템플릿으로 서버 생성"]
+        },
+        {
+          "name": "Get Guild Templates",
+          "method": "GET",
+          "path": "/guilds/{guild.id}/templates",
+          "description": "서버 템플릿 목록",
+          "discordjs_method": "guild.fetchTemplates()",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["템플릿 목록"]
+        },
+        {
+          "name": "Create Guild Template",
+          "method": "POST",
+          "path": "/guilds/{guild.id}/templates",
+          "description": "서버 템플릿 생성",
+          "discordjs_method": "guild.createTemplate(name, description)",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["템플릿 생성"]
+        },
+        {
+          "name": "Sync Guild Template",
+          "method": "PUT",
+          "path": "/guilds/{guild.id}/templates/{template.code}",
+          "description": "서버 현재 상태로 템플릿 동기화",
+          "discordjs_method": "guildTemplate.sync()",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["템플릿 동기화"]
+        },
+        {
+          "name": "Delete Guild Template",
+          "method": "DELETE",
+          "path": "/guilds/{guild.id}/templates/{template.code}",
+          "description": "서버 템플릿 삭제",
+          "discordjs_method": "guildTemplate.delete()",
+          "permissions": ["MANAGE_GUILD"],
+          "triggers": ["템플릿 삭제"]
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "name": "게이트웨이 (Gateway Events)",
+      "description": "WebSocket 실시간 이벤트 (봇이 수신하는 이벤트)",
+      "endpoints": [
+        {
+          "name": "Get Gateway",
+          "method": "GET",
+          "path": "/gateway",
+          "description": "게이트웨이 URL 조회",
+          "discordjs_method": "자동 처리 (client.login)",
+          "permissions": [],
+          "triggers": ["게이트웨이"]
+        },
+        {
+          "name": "Get Gateway Bot",
+          "method": "GET",
+          "path": "/gateway/bot",
+          "description": "봇용 게이트웨이 URL + 샤딩 정보",
+          "discordjs_method": "자동 처리 (client.login)",
+          "permissions": [],
+          "triggers": ["게이트웨이 봇"]
+        }
+      ],
+      "events": [
+        { "event": "READY", "discordjs": "Events.ClientReady", "description": "봇 로그인 완료" },
+        { "event": "MESSAGE_CREATE", "discordjs": "Events.MessageCreate", "description": "새 메시지 수신" },
+        { "event": "MESSAGE_UPDATE", "discordjs": "Events.MessageUpdate", "description": "메시지 수정됨" },
+        { "event": "MESSAGE_DELETE", "discordjs": "Events.MessageDelete", "description": "메시지 삭제됨" },
+        { "event": "MESSAGE_DELETE_BULK", "discordjs": "Events.MessageBulkDelete", "description": "메시지 일괄 삭제" },
+        { "event": "MESSAGE_REACTION_ADD", "discordjs": "Events.MessageReactionAdd", "description": "리액션 추가됨" },
+        { "event": "MESSAGE_REACTION_REMOVE", "discordjs": "Events.MessageReactionRemove", "description": "리액션 제거됨" },
+        { "event": "MESSAGE_REACTION_REMOVE_ALL", "discordjs": "Events.MessageReactionRemoveAll", "description": "모든 리액션 제거됨" },
+        { "event": "GUILD_CREATE", "discordjs": "Events.GuildCreate", "description": "봇이 서버에 추가됨" },
+        { "event": "GUILD_UPDATE", "discordjs": "Events.GuildUpdate", "description": "서버 정보 변경됨" },
+        { "event": "GUILD_DELETE", "discordjs": "Events.GuildDelete", "description": "봇이 서버에서 제거됨" },
+        { "event": "GUILD_MEMBER_ADD", "discordjs": "Events.GuildMemberAdd", "description": "새 멤버 가입" },
+        { "event": "GUILD_MEMBER_UPDATE", "discordjs": "Events.GuildMemberUpdate", "description": "멤버 정보 변경" },
+        { "event": "GUILD_MEMBER_REMOVE", "discordjs": "Events.GuildMemberRemove", "description": "멤버 탈퇴/추방" },
+        { "event": "GUILD_BAN_ADD", "discordjs": "Events.GuildBanAdd", "description": "사용자 차단됨" },
+        { "event": "GUILD_BAN_REMOVE", "discordjs": "Events.GuildBanRemove", "description": "차단 해제됨" },
+        { "event": "GUILD_ROLE_CREATE", "discordjs": "Events.GuildRoleCreate", "description": "역할 생성됨" },
+        { "event": "GUILD_ROLE_UPDATE", "discordjs": "Events.GuildRoleUpdate", "description": "역할 수정됨" },
+        { "event": "GUILD_ROLE_DELETE", "discordjs": "Events.GuildRoleDelete", "description": "역할 삭제됨" },
+        { "event": "CHANNEL_CREATE", "discordjs": "Events.ChannelCreate", "description": "채널 생성됨" },
+        { "event": "CHANNEL_UPDATE", "discordjs": "Events.ChannelUpdate", "description": "채널 수정됨" },
+        { "event": "CHANNEL_DELETE", "discordjs": "Events.ChannelDelete", "description": "채널 삭제됨" },
+        { "event": "CHANNEL_PINS_UPDATE", "discordjs": "Events.ChannelPinsUpdate", "description": "핀 변경됨" },
+        { "event": "THREAD_CREATE", "discordjs": "Events.ThreadCreate", "description": "스레드 생성됨" },
+        { "event": "THREAD_UPDATE", "discordjs": "Events.ThreadUpdate", "description": "스레드 수정됨" },
+        { "event": "THREAD_DELETE", "discordjs": "Events.ThreadDelete", "description": "스레드 삭제됨" },
+        { "event": "VOICE_STATE_UPDATE", "discordjs": "Events.VoiceStateUpdate", "description": "음성 상태 변경됨 (입장/퇴장/뮤트 등)" },
+        { "event": "INTERACTION_CREATE", "discordjs": "Events.InteractionCreate", "description": "인터랙션 수신 (슬래시 명령어, 버튼, 셀렉트 메뉴 등)" },
+        { "event": "INVITE_CREATE", "discordjs": "Events.InviteCreate", "description": "초대 생성됨" },
+        { "event": "INVITE_DELETE", "discordjs": "Events.InviteDelete", "description": "초대 삭제됨" },
+        { "event": "PRESENCE_UPDATE", "discordjs": "Events.PresenceUpdate", "description": "사용자 온라인 상태 변경" },
+        { "event": "TYPING_START", "discordjs": "Events.TypingStart", "description": "입력 시작" },
+        { "event": "GUILD_EMOJIS_UPDATE", "discordjs": "Events.GuildEmojiUpdate", "description": "이모지 변경됨" },
+        { "event": "GUILD_STICKERS_UPDATE", "discordjs": "Events.GuildStickerUpdate", "description": "스티커 변경됨" },
+        { "event": "GUILD_SCHEDULED_EVENT_CREATE", "discordjs": "Events.GuildScheduledEventCreate", "description": "예정 이벤트 생성됨" },
+        { "event": "GUILD_SCHEDULED_EVENT_UPDATE", "discordjs": "Events.GuildScheduledEventUpdate", "description": "예정 이벤트 수정됨" },
+        { "event": "GUILD_SCHEDULED_EVENT_DELETE", "discordjs": "Events.GuildScheduledEventDelete", "description": "예정 이벤트 삭제됨" },
+        { "event": "AUTO_MODERATION_RULE_CREATE", "discordjs": "Events.AutoModerationRuleCreate", "description": "자동 조절 규칙 생성됨" },
+        { "event": "AUTO_MODERATION_ACTION_EXECUTION", "discordjs": "Events.AutoModerationActionExecution", "description": "자동 조절 액션 실행됨" },
+        { "event": "GUILD_AUDIT_LOG_ENTRY_CREATE", "discordjs": "Events.GuildAuditLogEntryCreate", "description": "감사 로그 항목 생성됨" },
+        { "event": "WEBHOOKS_UPDATE", "discordjs": "Events.WebhooksUpdate", "description": "웹훅 변경됨" }
+      ]
+    },
+    {
+      "id": "oauth2",
+      "name": "OAuth2",
+      "description": "OAuth2 인증 관련 엔드포인트",
+      "endpoints": [
+        {
+          "name": "Get Current Authorization Information",
+          "method": "GET",
+          "path": "/oauth2/@me",
+          "description": "현재 인증 정보 조회",
+          "discordjs_method": "N/A (별도 OAuth2 구현)",
+          "permissions": [],
+          "triggers": ["OAuth2 정보"]
+        },
+        {
+          "name": "Get Current Bot Application Information",
+          "method": "GET",
+          "path": "/oauth2/applications/@me",
+          "description": "봇 애플리케이션 정보 (OAuth2)",
+          "discordjs_method": "client.application.fetch()",
+          "permissions": [],
+          "triggers": ["봇 앱 정보"]
+        }
+      ]
+    }
+  ],
+  "gateway_intents": {
+    "description": "discord.js에서 봇이 수신할 이벤트를 제어하는 Gateway Intents",
+    "privileged_intents": [
+      { "name": "GuildPresences", "bit": 256, "description": "프레즌스 업데이트 수신 (Discord 개발자 포털에서 활성화 필요)" },
+      { "name": "GuildMembers", "bit": 2, "description": "멤버 이벤트 수신 (Discord 개발자 포털에서 활성화 필요)" },
+      { "name": "MessageContent", "bit": 32768, "description": "메시지 내용 수신 (Discord 개발자 포털에서 활성화 필요)" }
+    ],
+    "non_privileged_intents": [
+      { "name": "Guilds", "bit": 1, "description": "서버/채널/역할/스레드 이벤트" },
+      { "name": "GuildModeration", "bit": 4, "description": "밴/언밴 이벤트" },
+      { "name": "GuildEmojisAndStickers", "bit": 8, "description": "이모지/스티커 이벤트" },
+      { "name": "GuildIntegrations", "bit": 16, "description": "통합 이벤트" },
+      { "name": "GuildWebhooks", "bit": 32, "description": "웹훅 이벤트" },
+      { "name": "GuildInvites", "bit": 64, "description": "초대 이벤트" },
+      { "name": "GuildVoiceStates", "bit": 128, "description": "음성 상태 이벤트" },
+      { "name": "GuildMessages", "bit": 512, "description": "서버 메시지 이벤트" },
+      { "name": "GuildMessageReactions", "bit": 1024, "description": "서버 리액션 이벤트" },
+      { "name": "GuildMessageTyping", "bit": 2048, "description": "서버 타이핑 이벤트" },
+      { "name": "DirectMessages", "bit": 4096, "description": "DM 메시지 이벤트" },
+      { "name": "DirectMessageReactions", "bit": 8192, "description": "DM 리액션 이벤트" },
+      { "name": "DirectMessageTyping", "bit": 16384, "description": "DM 타이핑 이벤트" },
+      { "name": "GuildScheduledEvents", "bit": 65536, "description": "예정 이벤트" },
+      { "name": "AutoModerationConfiguration", "bit": 1048576, "description": "자동 조절 설정 이벤트" },
+      { "name": "AutoModerationExecution", "bit": 2097152, "description": "자동 조절 실행 이벤트" },
+      { "name": "GuildMessagePolls", "bit": 16777216, "description": "서버 투표 이벤트" },
+      { "name": "DirectMessagePolls", "bit": 33554432, "description": "DM 투표 이벤트" }
+    ]
+  },
+  "quick_start": {
+    "description": "discord.js v14 봇 기본 설정 템플릿",
+    "install": "npm install discord.js",
+    "code_template": "const { Client, GatewayIntentBits, Events } = require('discord.js');\nconst client = new Client({\n  intents: [\n    GatewayIntentBits.Guilds,\n    GatewayIntentBits.GuildMessages,\n    GatewayIntentBits.MessageContent,\n    GatewayIntentBits.GuildMembers,\n    GatewayIntentBits.GuildVoiceStates,\n  ]\n});\n\nclient.on(Events.ClientReady, (c) => {\n  console.log(`Logged in as ${c.user.tag}`);\n});\n\nclient.on(Events.MessageCreate, (message) => {\n  if (message.author.bot) return;\n  // 메시지 처리 로직\n});\n\nclient.on(Events.InteractionCreate, async (interaction) => {\n  if (!interaction.isChatInputCommand()) return;\n  // 슬래시 명령어 처리 로직\n});\n\nclient.login('YOUR_BOT_TOKEN');"
+  }
+}

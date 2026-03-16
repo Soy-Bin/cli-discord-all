@@ -1,0 +1,28 @@
+{
+  "name": "cli-discord-all",
+  "version": "0.1.0",
+  "description": "CLI wrapper for Discord Bot API workflows",
+  "type": "module",
+  "bin": {
+    "discord-cli": "bin/discord-cli.js"
+  },
+  "files": [
+    "bin",
+    "discord_bot_api_reference.json",
+    "discord_cli_schema.json"
+  ],
+  "scripts": {
+    "start": "node ./bin/discord-cli.js",
+    "test:smoke": "node ./bin/discord-cli.js --help"
+  },
+  "keywords": [
+    "discord",
+    "cli",
+    "bot",
+    "api"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

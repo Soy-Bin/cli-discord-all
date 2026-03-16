@@ -1,0 +1,205 @@
+{
+  "schema_version": "1.0.0",
+  "package": {
+    "name": "cli-discord-all",
+    "bin_name": "discord-cli",
+    "version": "0.1.0",
+    "runtime": "node",
+    "module_type": "esm"
+  },
+  "purpose": {
+    "summary": "Discord Bot API 관련 작업을 CLI로 수행하기 위한 명령 구조 설명",
+    "audience": [
+      "human users",
+      "agents",
+      "tooling"
+    ]
+  },
+  "environment": {
+    "default_auth_env": "DISCORD_BOT_TOKEN",
+    "required_for_network_calls": [
+      "call"
+    ],
+    "optional_env": []
+  },
+  "global_behavior": {
+    "help_flags": [
+      "--help",
+      "-h"
+    ],
+    "stdout_format": {
+      "help": "plain_text",
+      "list": "plain_text",
+      "show": "json_pretty",
+      "call": "json_pretty_or_raw"
+    },
+    "exit_codes": {
+      "0": "success",
+      "1": "error"
+    }
+  },
+  "commands": [
+    {
+      "name": "list",
+      "usage": "discord-cli list [query]",
+      "summary": "엔드포인트 목록을 조회한다.",
+      "positionals": [
+        {
+          "name": "query",
+          "required": false,
+          "type": "string",
+          "description": "카테고리, 이름, 경로, trigger, permission 기준의 부분 검색어"
+        }
+      ],
+      "options": [],
+      "examples": [
+        "discord-cli list",
+        "discord-cli list message",
+        "discord-cli list thread"
+      ],
+      "output": {
+        "format": "plain_text",
+        "shape": "one_endpoint_per_block",
+        "fields_per_block": [
+          "endpoint_id",
+          "method_and_path",
+          "category_and_name"
+        ]
+      }
+    },
+    {
+      "name": "show",
+      "usage": "discord-cli show <endpoint-id>",
+      "summary": "특정 엔드포인트의 메타데이터를 JSON으로 출력한다.",
+      "positionals": [
+        {
+          "name": "endpoint-id",
+          "required": true,
+          "type": "string",
+          "description": "list 결과에 표시되는 endpoint id"
+        }
+      ],
+      "options": [],
+      "examples": [
+        "discord-cli show message-get-channels-channel-id-messages"
+      ],
+      "output": {
+        "format": "json_pretty",
+        "top_level_fields": [
+          "id",
+          "category",
+          "name",
+          "method",
+          "path",
+          "description",
+          "permissions",
+          "triggers",
+          "discordjs_method"
+        ]
+      }
+    },
+    {
+      "name": "call",
+      "usage": "discord-cli call <endpoint-id> [options]",
+      "summary": "엔드포인트를 실제로 호출한다.",
+      "positionals": [
+        {
+          "name": "endpoint-id",
+          "required": true,
+          "type": "string",
+          "description": "호출할 endpoint id"
+        }
+      ],
+      "options": [
+        {
+          "name": "--param",
+          "repeatable": true,
+          "value_format": "key=value",
+          "description": "path template 변수 치환. 예: channel.id=123"
+        },
+        {
+          "name": "--query",
+          "repeatable": true,
+          "value_format": "key=value",
+          "description": "querystring 추가. 중첩 key는 dotted notation 사용"
+        },
+        {
+          "name": "--body",
+          "repeatable": true,
+          "value_format": "key=value",
+          "description": "JSON body 필드 추가. 중첩 key는 dotted notation 사용"
+        },
+        {
+          "name": "--body-json",
+          "repeatable": false,
+          "value_format": "json",
+          "description": "전체 request body를 JSON 문자열로 지정"
+        },
+        {
+          "name": "--token",
+          "repeatable": false,
+          "value_format": "string",
+          "description": "DISCORD_BOT_TOKEN 대신 사용할 Bot token"
+        },
+        {
+          "name": "--reason",
+          "repeatable": false,
+          "value_format": "string",
+          "description": "X-Audit-Log-Reason 헤더 값"
+        },
+        {
+          "name": "--raw",
+          "repeatable": false,
+          "value_format": null,
+          "description": "response body를 가공 없이 출력"
+        }
+      ],
+      "examples": [
+        "discord-cli call message-get-channels-channel-id-messages --param channel.id=123 --query limit=10",
+        "discord-cli call message-post-channels-channel-id-messages --param channel.id=123 --body content=hello",
+        "discord-cli call message-post-channels-channel-id-messages --param channel.id=123 --body-json '{\"content\":\"hello\"}'"
+      ],
+      "request_behavior": {
+        "auth_header": "Authorization: Bot <token>",
+        "token_resolution_order": [
+          "--token",
+          "DISCORD_BOT_TOKEN"
+        ],
+        "body_encoding": "application/json",
+        "query_encoding": "urlencoded",
+        "path_param_encoding": "encodeURIComponent"
+      },
+      "output": {
+        "default_format": "json_pretty",
+        "raw_format_flag": "--raw",
+        "top_level_fields": [
+          "ok",
+          "status",
+          "statusText",
+          "endpoint",
+          "request",
+          "response"
+        ]
+      }
+    }
+  ],
+  "argument_parsing": {
+    "supported_scalar_coercions": [
+      "true -> boolean",
+      "false -> boolean",
+      "null -> null",
+      "integer string -> number",
+      "float string -> number"
+    ],
+    "supported_json_literals": [
+      "object string",
+      "array string"
+    ],
+    "nested_key_notation": "dot.separated.keys"
+  },
+  "operational_notes": [
+    "help 명령은 API reference JSON 없이도 동작해야 한다.",
+    "list/show/call은 endpoint reference 데이터가 있을 때만 완전 동작한다.",
+    "에이전트는 먼저 list로 endpoint id를 찾은 뒤 show 또는 call을 사용하는 것이 안전하다."
+  ]
+}
